@@ -1,0 +1,69 @@
+const express = require('express');
+const app = express();
+const PORT = 4000; 
+
+app.use(express.json());
+
+
+let books = [
+    { id: 1, title: "Node JS Guide", author: "Author A", category: "Tech" }
+];
+
+// Home route change
+app.get('/', (req, res) => {
+    res.send('Library Management API is live!');
+});
+
+// GET
+app.get('/books', (req, res) => {
+    res.json(books);
+});
+
+// POST
+app.post('/books', (req, res) => {
+    const { title, author, category } = req.body;
+    const newBook = {
+        id: books.length + 1,
+        title,
+        author,
+        category
+    };
+    books.push(newBook);
+    res.status(201).json(newBook);
+});
+
+// PUT - Book details update 
+app.put('/books/:id', (req, res) => {
+    const id = parseInt(req.params.id);
+    const { title, author, category } = req.body;
+    
+    const book = books.find(b => b.id === id);
+    if (!book) {
+        return res.status(404).json({ message: 'Book not found' });
+    }
+
+    book.title = title;
+    book.author = author;
+    book.category = category;
+    res.json({ message: 'Book updated successfully', book });
+});
+
+// DELETE 
+app.delete('/books/:id', (req, res) => {
+    const id = parseInt(req.params.id);
+    const index = books.findIndex(b => b.id === id);
+
+    if (index === -1) {
+        return res.status(404).json({ message: 'Book not found' });
+    }
+
+    const removedBook = books.splice(index, 1);
+    res.json({
+        message: 'Book deleted from library',
+        removedBook
+    });
+});
+
+app.listen(PORT, () => {
+    console.log(`Library Server running on port ${PORT}`);
+});
